@@ -1526,9 +1526,9 @@ dependencies = [
 
 [[package]]
 name = "ordered_hash_map"
-version = "0.6.1"
+version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e38d933ec41eca03e5f549db0529fa008f945d63cd66d491ed7f71376c1a94b5"
+checksum = "4e6b1984a1547c317afde80a125f08751e4ea838cf1200ee818d478889fe0593"
 dependencies = [
  "hashbrown 0.15.5",
 ]
