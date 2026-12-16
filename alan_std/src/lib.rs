@@ -798,6 +798,7 @@ impl GPU {
                 experimental_features: wgpu::ExperimentalFeatures::disabled(),
                 memory_hints: wgpu::MemoryHints::Performance,
                 trace: wgpu::Trace::Off,
+                default_queue: wgpu::QueueDescriptor { label: None },
             });
             if let Ok((device, queue)) = futures::executor::block_on(device_future) {
                 out.push(GPU {
@@ -946,7 +947,7 @@ pub fn create_buffer_init<T>(
     // Submit and wait for the copy to complete
     let submission_index = g.queue.submit(Some(encoder.finish()));
     match g.device.poll(wgpu::PollType::Wait {
-        submission_index: Some(submission_index),
+        submission_index,
         timeout: None,
     }) {
         Ok(_) => Ok(()),
@@ -1206,7 +1207,7 @@ pub fn read_buffer<T: std::clone::Clone>(b: &GBuffer) -> Vec<T> {
         |_| { /* Not needed for us; single threaded GPU access in Alan (for now) */ },
     );
     let _ = g.device.poll(wgpu::PollType::Wait {
-        submission_index: Some(submission_index),
+        submission_index,
         timeout: None,
     });
     let data = temp_slice
@@ -1240,7 +1241,7 @@ pub fn replace_buffer<T>(b: &GBuffer, v: &[T]) -> Result<(), AlanError> {
         encoder.copy_buffer_to_buffer(&gb, 0, b, 0, b.size());
         let submission_index = g.queue.submit(Some(encoder.finish()));
         let _ = g.device.poll(wgpu::PollType::Wait {
-            submission_index: Some(submission_index),
+            submission_index,
             timeout: None,
         });
         gb.destroy();
@@ -1426,6 +1427,7 @@ where
                     experimental_features: wgpu::ExperimentalFeatures::disabled(),
                     memory_hints: wgpu::MemoryHints::MemoryUsage,
                     trace: wgpu::Trace::Off,
+                    default_queue: wgpu::QueueDescriptor { label: None },
                 }))
                 .unwrap();
             self.device = Some(device);
