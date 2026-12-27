@@ -42,6 +42,6 @@
     "@types/uuid": "^11.0.0",
     "http-server": "^14.1.1",
     "playwright": "^1.65.2",
-    "rollup": "4.x"
+    "rollup": "5.x"
   }
 }
